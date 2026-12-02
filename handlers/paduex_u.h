@@ -10,25 +10,33 @@
 #define PADUEX_U_VID 0x4D47
 #define PADUEX_U_PID 0x5772
 
-#define PADUEX_U_REPORT_SIZE 11
-
 #pragma pack(push, 1)
 
 typedef struct
 {
-    uint8_t axis_y;  // Not used on PADUEX-U
-    uint8_t axis_x;  // Not used on PADUEX-U
-    uint8_t axis_ry; // Not used on PADUEX-U
-    uint8_t axis_rx; // Not used on PADUEX-U
-    uint8_t axis_rz; // Not used on PADUEX-U
-    uint8_t axis_z;  // Not used on PADUEX-U
-    uint32_t buttons;
-    uint8_t hat_and_padding; // Not used on PADUEX-U
-} paduex_u_report_t;
+    uint8_t __axis_y;  // Axis Y (Unused)
+    uint8_t __axis_x;  // Axis X (Unused)
+    uint8_t __axis_ry; // Axis RY (Unused)
+    uint8_t __axis_rx; // Axis RX (Unused)
+    uint8_t __axis_rz; // Axis RZ (Unused)
+    uint8_t __axis_z;  // Axis Z (Unused)
+
+    uint8_t __b1 : 1;             // Button 1 (Unused)
+    uint8_t up : 1;               // Button 2
+    uint8_t __b3 : 1;             // Button 3 (Unused)
+    uint8_t right : 1;            // Button 4
+    uint8_t __b5 : 1;             // Button 5 (Unused)
+    uint8_t down : 1;             // Button 6
+    uint8_t __b7 : 1;             // Button 7 (Unused)
+    uint8_t left : 1;             // Button 8
+    uint32_t __buttons_rest : 24; // Buttons 9-32 (Unused)
+
+    uint8_t __hat : 4; // Hat switch (Unused)
+
+    uint8_t __padding : 4; // Padding
+} paduex_u_hid_report_t;
 
 #pragma pack(pop)
-
-_Static_assert(sizeof(paduex_u_report_t) == PADUEX_U_REPORT_SIZE, "paduex_u_report_t size error");
 
 bool is_PADUEX_U(uint8_t dev_addr);
 

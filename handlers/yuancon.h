@@ -10,6 +10,11 @@
 #define PADUEX_U_VID 0x4D47
 #define PADUEX_U_PID 0x5772
 
+#define TASSA_BOARD_VID 0x5F73
+#define TASSA_BOARD_PID 0x0011
+
+#define TASSA_REPORT_ID 0x02
+
 #pragma pack(push, 1)
 
 typedef struct
@@ -36,10 +41,39 @@ typedef struct
     uint8_t __padding : 4; // Padding
 } paduex_u_hid_report_t;
 
+typedef struct
+{
+    uint8_t report_id;
+
+    uint8_t button_1 : 1;
+    uint8_t button_2 : 1;
+    uint8_t button_3 : 1;
+    uint8_t button_4 : 1;
+    uint8_t button_5 : 1;
+    uint8_t button_6 : 1;
+    uint8_t button_7 : 1;
+    uint8_t button_8 : 1;
+
+    uint8_t button_9 : 1;
+    uint8_t button_10 : 1;
+    uint8_t button_11 : 1;
+    uint8_t button_12 : 1;
+    uint8_t button_13 : 1;
+    uint8_t __buttons_14_16 : 3;
+
+    uint8_t __buttons_17_21 : 5;
+    uint8_t __padding_1 : 3;
+    uint8_t __padding_2;
+    uint8_t __axis_x;
+    uint8_t __axis_y;
+} tassa_board_hid_report_t;
+
 #pragma pack(pop)
 
 bool is_PADUEX_U(uint8_t dev_addr);
+bool is_TASSA_BOARD(uint8_t dev_addr);
 
 void processPADUEX_U(uint8_t const *report, uint16_t len);
+void processTASSA_BOARD(uint8_t const *report, uint16_t len);
 
 #endif

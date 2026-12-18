@@ -71,6 +71,7 @@ typedef enum
     HANDLER_HORI_POKKENWIIU,
     HANDLER_TEENSY,
     HANDLER_PADUEX_U,
+    HANDLER_TASSA_BOARD,
 
 } handler_type;
 

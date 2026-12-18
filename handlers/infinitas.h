@@ -76,6 +76,73 @@ typedef struct
 
 } PHOENIXWAN_report_t;
 
+typedef struct
+{
+    uint8_t report_id;
+
+    union {
+        uint32_t buttons;
+
+        struct
+        {
+            // player buttons
+            uint32_t B1 : 1;
+            uint32_t B2 : 1;
+            uint32_t B3 : 1;
+            uint32_t B4 : 1;
+            uint32_t B5 : 1;
+            uint32_t B6 : 1;
+            uint32_t B7 : 1;
+
+            // menu buttons
+            uint32_t B8 : 1;
+            uint32_t B9 : 1;
+            uint32_t B10 : 1;
+
+            // unmapped
+            uint32_t B11 : 1;
+            uint32_t B12 : 1;
+            uint32_t B13 : 1;
+            uint32_t B14 : 1;
+            uint32_t B15 : 1;
+            uint32_t B16 : 1;
+            uint32_t B17 : 1;
+            uint32_t B18 : 1;
+            uint32_t B19 : 1;
+            uint32_t B20 : 1;
+            uint32_t B21 : 1;
+            uint32_t B22 : 1;
+            uint32_t B23 : 1;
+            uint32_t B24 : 1;
+            uint32_t B25 : 1;
+            uint32_t B26 : 1;
+            uint32_t B27 : 1;
+            uint32_t B28 : 1;
+            uint32_t B29 : 1;
+            uint32_t B30 : 1;
+            uint32_t B31 : 1;
+            uint32_t B32 : 1;
+        };
+    };
+
+    // turntable
+    int16_t X;
+
+    // unused
+    int16_t Y;
+    int16_t Rx;
+    int16_t Ry;
+
+    int8_t Z;
+    int8_t Rz;
+
+    uint8_t Hat1 : 4;
+    uint8_t Hat2 : 4;
+
+} YuanConInputReport;
+
+_Static_assert(sizeof(YuanConInputReport) == 16, "Invalid YuanCon input report size");
+
 #pragma pack(pop)
 
 bool is_INFINITAS(uint8_t dev_addr);

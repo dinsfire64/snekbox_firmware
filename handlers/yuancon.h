@@ -1,5 +1,5 @@
-#ifndef _PADUEX_U_H_
-#define _PADUEX_U_H_
+#ifndef _YUANCON_H_
+#define _YUANCON_H_
 
 #include <stdint.h>
 

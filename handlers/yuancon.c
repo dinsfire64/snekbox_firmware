@@ -1,4 +1,4 @@
-#include "paduex_u.h"
+#include "yuancon.h"
 
 bool is_PADUEX_U(uint8_t dev_addr)
 {

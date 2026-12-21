@@ -416,7 +416,7 @@ static void get_product_string(uint8_t dev_addr)
     for (unsigned attempt = 1; attempt <= STRING_DESCRIPTOR_MAX_ATTEMPTS; attempt++)
     {
         memset(temp_buf_16, 0, sizeof(temp_buf_16));
-        result = tuh_descriptor_get_string_langid_sync(dev_addr, temp_buf_16, sizeof(temp_buf_16));
+        result = tuh_descriptor_get_string_langid_sync(dev_addr, temp_buf_16, 4);
         if (result == XFER_RESULT_SUCCESS && ((uint8_t *)temp_buf_16)[1] == TUSB_DESC_STRING &&
             ((uint8_t *)temp_buf_16)[0] >= 4)
         {
@@ -429,14 +429,26 @@ static void get_product_string(uint8_t dev_addr)
     for (unsigned attempt = 1; attempt <= STRING_DESCRIPTOR_MAX_ATTEMPTS; attempt++)
     {
         memset(temp_buf_16, 0, sizeof(temp_buf_16));
-        result = tuh_descriptor_get_product_string_sync(dev_addr, language_id, temp_buf_16, sizeof(temp_buf_16));
+        result = tuh_descriptor_get_product_string_sync(dev_addr, language_id, temp_buf_16, 2);
+        if (result != XFER_RESULT_SUCCESS || ((uint8_t *)temp_buf_16)[1] != TUSB_DESC_STRING ||
+            ((uint8_t *)temp_buf_16)[0] < 2 || (((uint8_t *)temp_buf_16)[0] & 1))
+        {
+            DebugPrintf("Product string header attempt %u failed: result=%d, language=%04x",
+                        attempt, result, language_id);
+            continue;
+        }
+
+        uint8_t const descriptor_length = ((uint8_t *)temp_buf_16)[0];
+        memset(temp_buf_16, 0, sizeof(temp_buf_16));
+        result = tuh_descriptor_get_product_string_sync(dev_addr, language_id, temp_buf_16, descriptor_length);
         if (result == XFER_RESULT_SUCCESS && ((uint8_t *)temp_buf_16)[1] == TUSB_DESC_STRING &&
-            ((uint8_t *)temp_buf_16)[0] >= 2)
+            ((uint8_t *)temp_buf_16)[0] == descriptor_length)
         {
             convert_utf16_to_utf8_str(temp_buf_16, TU_ARRAY_SIZE(temp_buf_16));
             return;
         }
-        DebugPrintf("Product string request attempt %u failed: result=%d, language=%04x", attempt, result, language_id);
+        DebugPrintf("Product string data attempt %u failed: result=%d, length=%u, language=%04x",
+                    attempt, result, descriptor_length, language_id);
     }
 }
 

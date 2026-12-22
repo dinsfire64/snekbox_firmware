@@ -43,22 +43,22 @@ void processTASSA_BOARD(uint8_t const *report, uint16_t len)
     memcpy(&buttons, report, sizeof(buttons));
     reset_report();
 
-    // Pop'n buttons 1-9, left to right as shown on the controller:
+    // Pop'n buttons 1-9:
     input_report.short_report.controller_type = SPECIAL_CONTROLLER_POPN;
 
-    // Top row:    2=L2, 4=D-pad Up, 6=R1, 8=Cross
-    input_report.short_report.l2 = buttons.button_2;
-    input_report.short_report.dpad_up = buttons.button_4;
-    input_report.short_report.r1 = buttons.button_6;
-    input_report.short_report.btn_south = buttons.button_8;
-
-    // Bottom row: 1=Triangle, 3=Circle, 5=R2, 7=L1, 9=Square
+    // 1 -> 9 (1 is bottom left, alternating down up down up)
+    // see: https://www2.gvsu.edu/brittedg/pnmcontroller.pdf
+    // triangle, circle, r1, cross, l1, square, r2, up dpad, l2
 
     input_report.short_report.btn_north = buttons.button_1;
-    input_report.short_report.btn_east = buttons.button_3;
-    input_report.short_report.r2 = buttons.button_5;
-    input_report.short_report.l1 = buttons.button_7;
-    input_report.short_report.btn_west = buttons.button_9;
+    input_report.short_report.btn_east = buttons.button_2;
+    input_report.short_report.r1 = buttons.button_3;
+    input_report.short_report.btn_south = buttons.button_4;
+    input_report.short_report.l1 = buttons.button_5;
+    input_report.short_report.btn_west = buttons.button_6;
+    input_report.short_report.r2 = buttons.button_7;
+    input_report.short_report.dpad_up = buttons.button_8;
+    input_report.short_report.l2 = buttons.button_9;
 
     // Pop-Kun 10/11 and side buttons 12/13 act as Start/Select.
     input_report.short_report.start = buttons.button_10 || buttons.button_12;

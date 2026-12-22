@@ -31,7 +31,7 @@ static bool have_previous_x = false;
 static uint16_t previous_x;
 static uint8_t encoder_position = 128;
 
-// helper method to convert the signed encoder value * 100 counts into my local unsigned axis_rx value.
+// One YuanCon turntable step changes the signed encoder by 1100 counts.
 static uint8_t yuancon_encoder_position(int16_t x)
 {
     uint16_t current_x = (uint16_t)x;
@@ -43,8 +43,8 @@ static uint8_t yuancon_encoder_position(int16_t x)
         if (change >= 32768)
             change -= 65536;
 
-        if (change % 100 == 0)
-            encoder_position += change / 100;
+        if (change % 1100 == 0)
+            encoder_position += change / 1100;
         // An irregular change, such as the firmware resetting its count,
         // establishes a new baseline without creating a false click.
     }
@@ -77,8 +77,8 @@ void processINFINITAS(uint8_t const *report, uint16_t len)
         input_report.short_report.l2 = new_YUANCON_state.B6;
         input_report.short_report.dpad_left = new_YUANCON_state.B7;
 
-        input_report.short_report.start = new_YUANCON_state.B8;
-        input_report.short_report.select = new_YUANCON_state.B10;
+        input_report.short_report.start = new_YUANCON_state.B9;
+        input_report.short_report.select = new_YUANCON_state.B11;
     }
     if (isPhoenixWan && len == sizeof(PHOENIXWAN_report_t))
     {

@@ -114,6 +114,10 @@ handler_type determine_handler(uint8_t dev_addr)
     {
         rtn = HANDLER_PADUEX_U;
     }
+    else if (is_TASSA_BOARD(dev_addr))
+    {
+        rtn = HANDLER_TASSA_BOARD;
+    }
 
     return rtn;
 }

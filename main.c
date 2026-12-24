@@ -30,6 +30,8 @@
 
 #include "handlers/__handlers.h"
 
+#define STRING_DESCRIPTOR_MAX_ATTEMPTS 5
+
 //--------------------------------------------------------------------+
 // MACRO CONSTANT TYPEDEF PROTYPES
 //--------------------------------------------------------------------+
@@ -394,6 +396,62 @@ uint16_t tud_hid_get_report_cb(uint8_t itf, uint8_t report_id, hid_report_type_t
 // Host HID
 //--------------------------------------------------------------------+
 
+static void get_product_string(uint8_t dev_addr)
+{
+    tusb_desc_device_t device_desc;
+    if (!tuh_descriptor_get_device_local(dev_addr, &device_desc))
+    {
+        DebugPrintf("Could not read cached device descriptor");
+        return;
+    }
+
+    if (device_desc.iProduct == 0)
+    {
+        DebugPrintf("Device has no product string descriptor");
+        return;
+    }
+
+    uint16_t language_id = LANGUAGE_ID_ENG;
+    tusb_xfer_result_t result = XFER_RESULT_INVALID;
+    for (unsigned attempt = 1; attempt <= STRING_DESCRIPTOR_MAX_ATTEMPTS; attempt++)
+    {
+        memset(temp_buf_16, 0, sizeof(temp_buf_16));
+        result = tuh_descriptor_get_string_langid_sync(dev_addr, temp_buf_16, 4);
+        if (result == XFER_RESULT_SUCCESS && ((uint8_t *)temp_buf_16)[1] == TUSB_DESC_STRING &&
+            ((uint8_t *)temp_buf_16)[0] >= 4)
+        {
+            language_id = temp_buf_16[1];
+            break;
+        }
+        DebugPrintf("Language ID request attempt %u failed: result=%d", attempt, result);
+    }
+
+    for (unsigned attempt = 1; attempt <= STRING_DESCRIPTOR_MAX_ATTEMPTS; attempt++)
+    {
+        memset(temp_buf_16, 0, sizeof(temp_buf_16));
+        result = tuh_descriptor_get_product_string_sync(dev_addr, language_id, temp_buf_16, 2);
+        if (result != XFER_RESULT_SUCCESS || ((uint8_t *)temp_buf_16)[1] != TUSB_DESC_STRING ||
+            ((uint8_t *)temp_buf_16)[0] < 2 || (((uint8_t *)temp_buf_16)[0] & 1))
+        {
+            DebugPrintf("Product string header attempt %u failed: result=%d, language=%04x",
+                        attempt, result, language_id);
+            continue;
+        }
+
+        uint8_t const descriptor_length = ((uint8_t *)temp_buf_16)[0];
+        memset(temp_buf_16, 0, sizeof(temp_buf_16));
+        result = tuh_descriptor_get_product_string_sync(dev_addr, language_id, temp_buf_16, descriptor_length);
+        if (result == XFER_RESULT_SUCCESS && ((uint8_t *)temp_buf_16)[1] == TUSB_DESC_STRING &&
+            ((uint8_t *)temp_buf_16)[0] == descriptor_length)
+        {
+            convert_utf16_to_utf8_str(temp_buf_16, TU_ARRAY_SIZE(temp_buf_16));
+            return;
+        }
+        DebugPrintf("Product string data attempt %u failed: result=%d, length=%u, language=%04x",
+                    attempt, result, descriptor_length, language_id);
+    }
+}
+
 // Invoked when device with hid interface is mounted
 // Report descriptor is also available for use. tuh_hid_parse_report_descriptor()
 // can be used to parse common/simple enough descriptor.
@@ -433,14 +491,8 @@ void tuh_hid_mount_cb(uint8_t dev_addr, uint8_t instance, uint8_t const *desc_re
   // print the HID to debug/parse later.
   DebugOutputBuffer("DESC", desc_report, desc_len);
 
-  if (tuh_descriptor_get_product_string_sync(dev_addr, LANGUAGE_ID_ENG, temp_buf_16, TU_ARRAY_SIZE(temp_buf_16)) == XFER_RESULT_SUCCESS)
-  {
-    convert_utf16_to_utf8_str(temp_buf_16, TU_ARRAY_SIZE(temp_buf_16));
-  }
-  else
-  {
-    DebugPrintf("Could not get string descriptor");
-  }
+  // helper method to reattempt to get the product string.
+  get_product_string(dev_addr);
 
   // Receive report from boot keyboard & mouse only
   // tuh_hid_report_received_cb() will be invoked when report is available
@@ -587,6 +639,7 @@ void tuh_hid_report_received_cb(uint8_t dev_addr, uint8_t instance, uint8_t cons
           DISPATCH_NEW_REPORT(HORI_POKKENWIIU)
           DISPATCH_NEW_REPORT(TEENSY)
           DISPATCH_NEW_REPORT(PADUEX_U)
+          DISPATCH_NEW_REPORT(TASSA_BOARD)
         default:
           DebugPrintf("Unknown handler type for dev %d:%d", dev_addr, instance);
           DebugOutputBuffer("RPT:", report, len);

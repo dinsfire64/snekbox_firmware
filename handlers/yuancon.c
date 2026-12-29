@@ -61,6 +61,6 @@ void processTASSA_BOARD(uint8_t const *report, uint16_t len)
     input_report.short_report.l2 = buttons.button_9;
 
     // Pop-Kun 10/11 and side buttons 12/13 act as Start/Select.
-    input_report.short_report.start = buttons.button_10 || buttons.button_12;
-    input_report.short_report.select = buttons.button_11 || buttons.button_13;
+    input_report.short_report.start = buttons.button_12;
+    input_report.short_report.select = buttons.button_13;
 }
